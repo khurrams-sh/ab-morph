@@ -1,0 +1,18 @@
+DESCRIPTION >
+    Configuration for A/B tests and experiments including variants, targeting rules, and conversion goals
+
+SCHEMA >
+    `experiment_id` String `json:$.experiment_id`,
+    `name` String `json:$.name`,
+    `status` String `json:$.status`,
+    `start_date` DateTime64(3) `json:$.start_date`,
+    `end_date` Nullable(DateTime64(3)) `json:$.end_date`,
+    `variants` Array(String) `json:$.variants[:]`,
+    `traffic_allocation` Array(Float64) `json:$.traffic_allocation[:]`,
+    `targeting_rules` String `json:$.targeting_rules`,
+    `conversion_goals` Array(String) `json:$.conversion_goals[:]`,
+    `created_at` DateTime64(3) `json:$.created_at`,
+    `updated_at` DateTime64(3) `json:$.updated_at`
+
+ENGINE "MergeTree"
+ENGINE_SORTING_KEY "experiment_id"

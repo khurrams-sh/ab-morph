@@ -1,0 +1,17 @@
+DESCRIPTION >
+    Aggregated user profiles for personalization
+
+SCHEMA >
+    `user_id` String,
+    `total_events` AggregateFunction(count, UInt64),
+    `total_sessions` AggregateFunction(uniq, String),
+    `pages_visited` AggregateFunction(uniq, String),
+    `total_conversion_value` AggregateFunction(sum, Nullable(Float64)),
+    `page_views` AggregateFunction(countIf, UInt8),
+    `clicks` AggregateFunction(countIf, UInt8),
+    `conversions` AggregateFunction(countIf, UInt8),
+    `last_activity` AggregateFunction(max, DateTime64(3)),
+    `first_activity` AggregateFunction(min, DateTime64(3))
+
+ENGINE "AggregatingMergeTree"
+ENGINE_SORTING_KEY "user_id"

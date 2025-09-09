@@ -1,0 +1,21 @@
+DESCRIPTION >
+    Landing datasource for all user interaction events including page views, clicks, conversions, and experiment interactions
+
+SCHEMA >
+    `timestamp` DateTime64(3) `json:$.timestamp`,
+    `user_id` String `json:$.user_id`,
+    `session_id` String `json:$.session_id`,
+    `event_type` String `json:$.event_type`,
+    `page_url` String `json:$.page_url`,
+    `element_id` Nullable(String) `json:$.element_id`,
+    `experiment_id` Nullable(String) `json:$.experiment_id`,
+    `variant_id` Nullable(String) `json:$.variant_id`,
+    `conversion_value` Nullable(Float64) `json:$.conversion_value`,
+    `properties` String `json:$.properties`,
+    `user_agent` String `json:$.user_agent`,
+    `ip_address` String `json:$.ip_address`,
+    `referrer` Nullable(String) `json:$.referrer`
+
+ENGINE "MergeTree"
+ENGINE_PARTITION_KEY "toYYYYMM(timestamp)"
+ENGINE_SORTING_KEY "user_id, timestamp"

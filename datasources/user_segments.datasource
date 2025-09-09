@@ -1,0 +1,15 @@
+DESCRIPTION >
+    User segmentation and targeting rules for personalization
+
+SCHEMA >
+    `segment_id` String `json:$.segment_id`,
+    `name` String `json:$.name`,
+    `description` String `json:$.description`,
+    `rules` String `json:$.rules`,
+    `priority` Int32 `json:$.priority`,
+    `personalization_config` String `json:$.personalization_config`,
+    `created_at` DateTime64(3) `json:$.created_at`,
+    `updated_at` DateTime64(3) `json:$.updated_at`
+
+ENGINE "MergeTree"
+ENGINE_SORTING_KEY "priority, segment_id"

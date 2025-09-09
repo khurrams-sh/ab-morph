@@ -1,0 +1,21 @@
+DESCRIPTION >
+    Real-time user behavior aggregation for personalization
+
+NODE user_behavior_agg
+SQL >
+    SELECT 
+        user_id,
+        countState() as total_events,
+        uniqState(session_id) as total_sessions,
+        uniqState(page_url) as pages_visited,
+        sumState(conversion_value) as total_conversion_value,
+        countIfState(event_type = 'page_view') as page_views,
+        countIfState(event_type = 'click') as clicks,
+        countIfState(event_type = 'conversion') as conversions,
+        maxState(timestamp) as last_activity,
+        minState(timestamp) as first_activity
+    FROM user_events
+    GROUP BY user_id
+
+TYPE MATERIALIZED
+DATASOURCE user_profiles

@@ -1,0 +1,37 @@
+DESCRIPTION >
+    Assign users to experiment variants based on rules and traffic allocation
+
+NODE active_experiments
+SQL >
+    %
+    SELECT 
+        experiment_id,
+        name,
+        variants,
+        traffic_allocation,
+        targeting_rules,
+        conversion_goals
+    FROM experiments
+    WHERE status = 'active'
+    AND start_date <= now()
+    AND (end_date IS NULL OR end_date > now())
+    {%if defined(experiment_id)%}
+    AND experiment_id = {{String(experiment_id)}}
+    {%end%}
+
+NODE user_assignment
+SQL >
+    %
+    SELECT 
+        experiment_id,
+        name,
+        variants,
+        traffic_allocation,
+        targeting_rules,
+        conversion_goals,
+        variants[cityHash64(concat({{String(user_id)}}, experiment_id)) % length(variants) + 1] as assigned_variant,
+        cityHash64(concat({{String(user_id)}}, experiment_id)) % 100 as user_hash,
+        now() as assignment_time
+    FROM active_experiments
+
+TYPE endpoint

@@ -1,0 +1,23 @@
+DESCRIPTION >
+    Track experiment conversions and outcomes for real-time optimization
+
+NODE conversion_events
+SQL >
+    %
+    SELECT 
+        user_id,
+        experiment_id,
+        variant_id,
+        event_type,
+        conversion_value,
+        count() as event_count,
+        sum(conversion_value) as total_value,
+        max(timestamp) as latest_conversion
+    FROM user_events
+    WHERE experiment_id = {{String(experiment_id)}}
+    AND event_type = 'conversion'
+    AND timestamp >= {{DateTime(start_date, '2024-01-01 00:00:00')}}
+    GROUP BY user_id, experiment_id, variant_id, event_type, conversion_value
+    ORDER BY total_value DESC
+
+TYPE endpoint

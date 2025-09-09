@@ -1,0 +1,58 @@
+DESCRIPTION >
+    Real-time personalization recommendations based on user profile and segments
+
+NODE user_profile_data
+SQL >
+    %
+    SELECT 
+        user_id,
+        countMerge(total_events) as total_events,
+        uniqMerge(total_sessions) as total_sessions,
+        uniqMerge(pages_visited) as pages_visited,
+        sumMerge(total_conversion_value) as total_conversion_value,
+        countIfMerge(page_views) as page_views,
+        countIfMerge(clicks) as clicks,
+        countIfMerge(conversions) as conversions,
+        maxMerge(last_activity) as last_activity,
+        minMerge(first_activity) as first_activity
+    FROM user_profiles
+    WHERE user_id = {{String(user_id)}}
+    GROUP BY user_id
+
+NODE user_segment_match
+SQL >
+    SELECT 
+        segment_id,
+        name,
+        personalization_config,
+        priority
+    FROM user_segments
+    ORDER BY priority ASC
+    LIMIT 10
+
+NODE personalization_result
+SQL >
+    SELECT 
+        p.user_id,
+        p.total_events,
+        p.total_sessions,
+        p.pages_visited,
+        p.total_conversion_value,
+        p.page_views,
+        p.clicks,
+        p.conversions,
+        s.segment_id,
+        s.name as segment_name,
+        s.personalization_config,
+        CASE 
+            WHEN p.conversions > 0 THEN 'high_value'
+            WHEN p.page_views > 10 THEN 'engaged'
+            WHEN p.total_sessions > 5 THEN 'active'
+            ELSE 'new'
+        END as user_category,
+        now() as recommendation_time
+    FROM user_profile_data p
+    CROSS JOIN user_segment_match s
+    LIMIT 1
+
+TYPE endpoint
